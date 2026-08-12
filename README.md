@@ -1,86 +1,120 @@
-# LOC Volunteering OCR Automation
+<div align="center">
+<img src="https://images.unsplash.com/photo-1568667256531-7d5ac92eaa7a?auto=format&fit=crop&w=1800&h=600&q=82" alt="Historical documents moving through image enhancement, OCR, comparison, and human review" width="100%" />
+<sub>Real photography by <a href="https://unsplash.com/photos/assorted-books-ZtI4l8EvyUw">Emil Widlund on Unsplash</a>.</sub>
 
-An automated Python workflow for transcribing and reviewing historical documents from the Library of Congress crowd-sourcing platform.
+# Library of Congress OCR Review Automation
+### Image enhancement, OCR confidence, and assisted review for historical transcription workflows.
+
+![Python](https://img.shields.io/badge/Python-Automation-3776AB?style=flat-square&logo=python&logoColor=white)
+![OCR](https://img.shields.io/badge/OCR-Tesseract-0F766E?style=flat-square)
+![Vision](https://img.shields.io/badge/Vision-OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
+![Browser](https://img.shields.io/badge/Browser-Selenium-43B02A?style=flat-square&logo=selenium&logoColor=white)
+
+[Workflow](#assisted-review-workflow) · [Components](#core-components) · [Setup](#setup) · [Responsibility](#responsible-use)
+</div>
+
+---
 
 ## Overview
 
-The project combines image preprocessing, Tesseract OCR, spell correction, similarity scoring, and browser automation to streamline document-review workflows. It also provides standalone tools for evaluating OCR preprocessing strategies.
+This research/automation project explores how OCR can assist historical-document transcription review. It combines browser automation, screenshot and image extraction, OpenCV preprocessing, Tesseract confidence analysis, spell correction, normalized-text similarity, session recovery, and deliberate rate limiting.
 
-## Features
+The repository includes a primary continuous-review experiment, a near-duplicate iteration, an XML-oriented strategy, and focused utilities for evaluating individual images, screenshot capture, spelling, and preprocessing configurations.
 
-- Screenshot capture and image preprocessing
-- Tesseract OCR with confidence scoring
-- Spell correction using dictionary-based tools
-- OCR and transcription similarity analysis
-- Selenium browser automation
-- Batch review workflows
-- Rate limiting and detailed logs
+> [!IMPORTANT]
+> OCR output is fallible—especially on handwriting and degraded scans. Use this only as a human-supervised accessibility/productivity aid and follow the Library of Congress platform's current rules. Do not rely on it for unattended approvals.
 
-## Prerequisites
+## Assisted review workflow
 
-- Python 3.7+
-- Google Chrome/Chromium for browser automation
-- Tesseract OCR
-
-Install Tesseract on macOS with Homebrew:
-
-```bash
-brew install tesseract
+```mermaid
+flowchart LR
+    A["Historical scan"] --> B["Capture / extract image"]
+    B --> C["Grayscale + threshold + resize"]
+    C --> D["Tesseract OCR + confidence"]
+    D --> E["Cleanup + spell correction"]
+    E --> F["Compare with transcription"]
+    F --> G{"Similarity / quality decision"}
+    G --> H["Human-supervised approve"]
+    G --> I["Reject, skip, or inspect"]
+    H --> J["Rate limit + session log"]
+    I --> J
 ```
 
-On Debian/Ubuntu:
+## Core components
+
+| Component | Responsibility |
+|---|---|
+| `WindowManager` | Browser-window state and recovery |
+| `OCRAnalyzer` | OCR extraction and confidence-oriented analysis |
+| `RateLimiter` | Bounds automated review pace |
+| `SessionManager` | Session counters/state and operational recovery |
+| preprocessing helpers | Grayscale, adaptive/binary thresholding, scaling, morphology, denoising |
+| similarity helpers | Text cleanup, correction, and improved sequence comparison |
+
+## Script guide
+
+| Script | Use |
+|---|---|
+| `test.py` | Main continuous browser/OCR review experiment |
+| `test2.py` | Later near-parallel iteration with expanded Selenium exceptions |
+| `xmlstrat.py` | Alternative XML/browser review strategy |
+| `pictureTest.py` | Compare OCR preprocessing approaches and results |
+| `individualTest.py` | Enhance and recognize a single local image |
+| `spellTest.py` | Spell-correction experiment |
+| `sstest.py` | Screenshot-capture experiment |
+
+## Setup
+
+System dependencies:
 
 ```bash
+# macOS
+brew install tesseract
+
+# Debian / Ubuntu
 sudo apt-get install tesseract-ocr
 ```
 
-## Installation
+Python environment:
 
 ```bash
 git clone https://github.com/TanishC4444/LOCvolunteering.git
 cd LOCvolunteering
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
-pip install -r requirements.txt
+source .venv/bin/activate
+python -m pip install selenium undetected-chromedriver pytesseract pillow opencv-python numpy requests textblob autocorrect pyautogui
 ```
 
-## Quick Start
+Validate preprocessing on a local image before attempting browser automation:
 
 ```bash
-python test.py
+python individualTest.py
+# then compare configurations with:
+python pictureTest.py
 ```
 
-Follow the prompts to select a single-document or continuous review workflow.
+## Engineering notes
 
-## Useful Scripts
+- Multiple preprocessing stages address contrast, scale, speckle noise, and broken character strokes.
+- Similarity uses normalized text rather than raw OCR output.
+- Browser automation includes window/session recovery and explicit element waits.
+- The main scripts are research prototypes of ~1,600 lines with duplicated imports and implementation; modularization would materially improve safety and testing.
+- No pinned dependency manifest or automated fixture suite currently exists.
+- Browser selectors, site flows, and platform policy can change independently of this code.
 
-| Script | Purpose |
-|---|---|
-| `test.py` | Main automation workflow |
-| `individualTest.py` | OCR testing for one image |
-| `pictureTest.py` | Compare OCR preprocessing configurations |
-| `spellTest.py` | Test spell correction |
-| `sstest.py` | Screenshot capture utility |
-| `xmlstrat.py` | XML-based review strategy |
+## Skills demonstrated
 
-## Configuration
+Computer vision · OCR · browser automation · image morphology · fuzzy text comparison · rate limiting · resilient sessions · human-in-the-loop workflow design
 
-OCR preprocessing, similarity thresholds, and rate limits are configured in the relevant Python scripts. Keep credentials and session-specific data out of source control.
+## Resume-ready highlight
 
-## Testing
+> Prototyped a human-supervised historical-document review assistant combining Selenium navigation, OpenCV preprocessing, Tesseract OCR/confidence analysis, spell correction, fuzzy transcription comparison, rate limiting, and session recovery.
 
-Use the standalone OCR and spell-check scripts to validate changes. `pictureTest.py` can be used to compare preprocessing configurations before changing production automation.
+## Responsible use
 
-## Responsible Use
-
-Use the automation only in accordance with the Library of Congress platform's rules and rate limits. Review automated decisions where appropriate before relying on them for submissions.
+Preserve human review, respect platform terms and volunteer contribution policies, cap request/interaction rates, and verify every accepted transcription against the source image.
 
 ## License
 
-No separate open-source license is currently specified in the repository.
+No license file is currently included.
 
-## Acknowledgments
-
-- Library of Congress
-- Tesseract OCR
-- Python image-processing and browser-automation communities
