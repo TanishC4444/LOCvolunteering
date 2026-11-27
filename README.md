@@ -2,6 +2,13 @@
 
 Image preprocessing, Tesseract OCR, and text-similarity experiments for historical transcription review. No affiliation with the Library of Congress.
 
+## Get the source
+
+```sh
+git clone --filter=blob:none https://github.com/TanishC4444/LOCvolunteering.git
+cd LOCvolunteering
+```
+
 ## Try the offline comparison
 
 ```sh
